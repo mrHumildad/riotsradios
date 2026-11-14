@@ -1,0 +1,30 @@
+name: Live version
+
+# Pages deploys from the Deploy workflow on every push to main, but a push whose
+# head commit carries [skip ci] skips workflows entirely — the site then keeps
+# advertising the previous release, and the in-app update notice has nothing
+# newer to offer. Deploy cannot report that (it never ran), so this canary asks
+# the published version.json directly and fails when it disagrees with
+# package.json on main.
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # No npm ci: the script only imports lib/appUpdate.js, which has no deps.
+      - name: Compare the published version with package.json
+        run: node scripts/check-live-version.mjs

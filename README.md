@@ -51,13 +51,23 @@ It loads each advertised guide from the same base URL. If the manifest or an ind
 
 ## Update prompt
 
-Every build writes `version.json` next to the site (`{ "version": "2.0.0" }`,
-from `package.json`). On launch the player fetches the published copy and, when
-it is newer than the build it is running, shows an **UPDATE** strip above the
-footer: the web build offers **RELOAD**, the Android build opens the Play Store
-listing. **LATER** hides it until the next launch. An unreachable, malformed or
-older file shows nothing, and playback never waits for the check. Set
-`VITE_APP_VERSION_URL` to point the check at a staging publish.
+An **UPDATE** strip above the footer appears when a newer release exists.
+**LATER** hides it until the next launch, and playback never waits for the check.
+
+On Android the app asks Google Play through Play Core
+(`@capawesome/capacitor-app-update`) — the same in-app update method Retro Soccer
+Dealer uses. Play knows the build live on the track, so the check does not depend
+on a web deploy: **UPDATE** starts Play's own full-screen flow when the release
+allows it and otherwise opens the store listing, falling back to the listing link
+if Play never answers. It fails closed — sideloaded builds, no Play Store or an
+offline device simply show nothing.
+
+On the web every build writes `version.json` next to the site (`{ "version":
+"2.1.0" }`, from `package.json`). On launch the player fetches the published copy
+and, when it is newer than the build it is running, offers **RELOAD**. An
+unreachable, malformed or older file shows nothing. Set `VITE_APP_VERSION_URL` to
+point the check at a staging publish — and note the notice can only be as current
+as the last deploy, since a stale `version.json` never looks newer.
 
 ## Stations
 
@@ -166,6 +176,10 @@ Covers the playback state machine (start timeout, stall detection, retry/backoff
 
 ## Deploy
 
+Pages publishes itself: every push to `main` runs the `Deploy` workflow, which builds and pushes `dist/` to `gh-pages`. A release needs nothing run locally.
+
+To publish the working tree by hand instead:
+
 ```bash
 npm run deploy
 ```
@@ -183,9 +197,14 @@ npx changeset
 # 2. Commit changeset file
 git add .changeset/ && git commit -m "docs: add changeset"
 
-# 3. Release (bumps version, updates CHANGELOG, deploys, pushes tags)
+# 3. Release (bumps version, updates CHANGELOG, pushes tags; CI deploys Pages)
 npm run release
 ```
+
+The version commit does not carry `[skip ci]` (`.changeset/config.json` sets
+`skipCI: false`), so its push still triggers the `Deploy` workflow — otherwise
+`version.json` would keep advertising the version before it and the update
+notice would never fire.
 
 ## Tech Stack
 

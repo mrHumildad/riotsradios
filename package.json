@@ -18,6 +18,7 @@
     "catalog:sync": "node scripts/sync-catalog.mjs --write",
     "validate:stations": "node scripts/validate-stations.js",
     "test": "node --test tests/*.test.mjs",
+    "check:version": "node scripts/check-live-version.mjs",
     "build:android": "APP_BUILD=1 vite build --base=./ --outDir dist-android",
     "prebuild:android": "npm run validate:stations && npm run catalog:check",
     "cleartext:config": "node scripts/generate-cleartext-config.mjs",
@@ -34,7 +35,7 @@
     "android:icons": "python3 scripts/generate-android-assets.py",
     "android:open": "cap open android",
     "changeset": "changeset",
-    "release": "npx changeset version && npm run deploy && git push --follow-tags && git push origin main"
+    "release": "npx changeset version && git push --follow-tags && git push origin main"
   },
   "repository": {
     "type": "git",
@@ -45,6 +46,7 @@
   "license": "ISC",
   "dependencies": {
     "@capacitor/core": "^8.6.0",
+    "@capawesome/capacitor-app-update": "^8.1.1",
     "metallicss": "^4.0.3",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"

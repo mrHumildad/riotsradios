@@ -51,7 +51,12 @@ Web channel (exists today — do not change its meaning):
 | `npm test` | `node --test tests/*.test.mjs` |
 | `npm run validate:stations` / `validate:epg` | Catalog + EPG gates; `prebuild` runs the stations one automatically |
 | `npm run deploy` | `gh-pages -d dist` — the web channel |
-| `npm run release` | changesets bump → deploy → push tags and `main` |
+| `npm run release` | changesets bump → push tags and `main`; that push is what deploys Pages |
+
+The version commit must not carry `[skip ci]`: GitHub skips every workflow for a
+push whose head says so, which would leave `version.json` advertising the old
+version and the update notice silent. `.changeset/config.json` therefore sets
+`commit: ["@changesets/cli/commit", { "skipCI": false }]`.
 
 Android channel (**to add**, modelled line for line on RSD's
 `scripts/releaseAndroid.mjs`):
