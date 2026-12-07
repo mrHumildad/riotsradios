@@ -11,6 +11,7 @@ import UpdateNotice from './comp/UpdateNotice.jsx'
 import { useFavorites } from './comp/useFavorites.js'
 import { stationTimeZone } from './lib/stationTime.js'
 import { catalogLanguages, languageName } from './lib/stationLanguage.js'
+import { ALL_LANGUAGES_STEP, languageAtStep, nextLanguageStep } from './lib/languageCycle.js'
 import { isFreshTitle } from './lib/icy.js'
 import { version } from './package.json'
 import { useMetalSurface } from './comp/useMetalSurface.js'
@@ -108,15 +109,16 @@ const {
     const withPosts = all.filter((language) => feedLanguages.has(language))
     return withPosts.length ? withPosts : all
   }, [epgData, listView, feedLanguages])
-  const [languageStep, setLanguageStep] = useState(0)
-  const languageCount = languages.length + 1
-  const languageIndex = languageStep % languageCount
-  const activeLanguage = languageIndex > 0 ? languages[languageIndex - 1] : ''
-  const nextLanguageIndex = (languageIndex + 1) % languageCount
-  const nextLanguage = nextLanguageIndex > 0 ? languages[nextLanguageIndex - 1] : ''
+  const [languageStep, setLanguageStep] = useState(ALL_LANGUAGES_STEP)
+  const { active: activeLanguage, next: nextLanguage } = languageAtStep(languages, languageStep)
+  /* The two-character readout steps to the next language; the globe key
+     always returns to every language. */
   const cycleLanguage = useCallback(() => {
-    setLanguageStep((step) => (step + 1) % languageCount)
-  }, [languageCount])
+    setLanguageStep((step) => nextLanguageStep(languages, step))
+  }, [languages])
+  const showAllLanguages = useCallback(() => {
+    setLanguageStep(ALL_LANGUAGES_STEP)
+  }, [])
   const [brandState, setBrandState] = useState('riots')
   const [brandWord, setBrandWord] = useState('RIOTS')
   const [isMorphing, setIsMorphing] = useState(false)
@@ -343,6 +345,7 @@ const {
          language={activeLanguage}
          hasLanguages={languages.length > 0}
          onCycleLanguage={cycleLanguage}
+         onShowAllLanguages={showAllLanguages}
          languageLabel={languageName(activeLanguage)}
          nextLanguageLabel={languageName(nextLanguage)}
        />

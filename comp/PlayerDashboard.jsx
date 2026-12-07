@@ -11,7 +11,7 @@ function PlayerDashboard({
   codec, bitrate, timeZone, countryCode,
   volume, currentShow, currentTrack, stationHasError, streamError, spectrumRef,
   onTogglePlay, onChangeVolume, onPrevStation, onNextStation,
-  language, hasLanguages, onCycleLanguage, languageLabel, nextLanguageLabel,
+  language, hasLanguages, onCycleLanguage, onShowAllLanguages, languageLabel, nextLanguageLabel,
 }) {
   const isIdle    = currentStationIndex === null
   const hasError  = stationHasError || Boolean(streamError)
@@ -221,18 +221,21 @@ function PlayerDashboard({
             key lives at the right of the header (comp/ModeButton.jsx). */}
         <div className="ctrl-right">
 
-          {/* The language control: a key with a globe glyph, then a two-character
-              CRT readout of the language on show (** while every language
-              shows). The readout is the key's display, so it cycles too. */}
+          {/* The language control: the globe key always shows every language,
+              and the two-character CRT beside it is a key of its own that
+              steps to the next language (** while every language shows),
+              wrapping from the last back to all. Both sit in the tab and
+              D-pad order, globe first. */}
           <div className={`lang-ctl${hasLanguages ? '' : ' is-disabled'}`}>
             <button
               type="button"
               id="lang-btn"
-              className="push-btn skip-btn lang-btn"
-              onClick={onCycleLanguage}
+              className={`push-btn skip-btn lang-btn${language ? '' : ' is-all'}`}
+              onClick={onShowAllLanguages}
               disabled={!hasLanguages}
-              aria-label={`Language: ${languageLabel}. Click for ${nextLanguageLabel}.`}
-              title={`Showing ${languageLabel} — click for ${nextLanguageLabel}`}
+              aria-pressed={hasLanguages ? !language : undefined}
+              aria-label="Show all languages"
+              title={language ? 'Show all languages' : 'Showing all languages'}
             >
               <svg
                 viewBox="0 0 16 16"
@@ -248,15 +251,19 @@ function PlayerDashboard({
                 <path d="M2 8h12M3 4.8h10M3 11.2h10" />
               </svg>
             </button>
-            <span
+            <button
+              type="button"
+              id="lang-crt-btn"
               className={`lang-crt${language ? '' : ' is-all'}`}
-              aria-hidden="true"
-              onClick={hasLanguages ? onCycleLanguage : undefined}
+              onClick={onCycleLanguage}
+              disabled={!hasLanguages}
+              aria-label={`Language: ${capitalize(languageLabel)}. Press for ${nextLanguageLabel}.`}
+              title={`Showing ${languageLabel} — press for ${nextLanguageLabel}`}
             >
-              <span className="lang-crt-code">
+              <span className="lang-crt-code" aria-hidden="true">
                 {hasLanguages ? (language ? language.slice(0, 2).toUpperCase() : '**') : '--'}
               </span>
-            </span>
+            </button>
           </div>
 
         </div>
@@ -265,6 +272,11 @@ function PlayerDashboard({
 
     </div>
   )
+}
+
+/* 'all languages' -> 'All languages', for the start of a label. */
+function capitalize(text) {
+  return text ? text[0].toUpperCase() + text.slice(1) : text
 }
 
 export default PlayerDashboard
