@@ -186,6 +186,7 @@ All optional; copy `.env.example` to `.env` to set them. Vite reads them at buil
 | `VITE_CATALOG_BASE_URL` | `https://mrhumildad.github.io/riotsradios-epg` | Where the published station catalog is fetched (`/catalog/`) |
 | `VITE_CATALOG_SYNC` | on in production, off in development | `1` forces runtime catalog sync on, `0` turns it off everywhere |
 | `VITE_APP_VERSION_URL` | `https://mrhumildad.github.io/riotsradios/version.json` | Published version the web update notice compares against |
+| `VITE_WEB_APP_URL` | `https://mrhumildad.github.io/riotsradios/` | Web player the Android app's header logo opens (on the web the logo opens the Play Store listing) |
 
 `APP_BUILD=1` is set by `npm run build:android` only; it lets the Android bundle
 carry the plain-HTTP stations allowlisted in `data/cleartext-hosts.json`.

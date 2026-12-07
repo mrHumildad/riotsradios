@@ -4,6 +4,7 @@ import { stations, refreshStations } from './stations.js'
 import logoPng from '/logob_transp_ffc107.png'
 import PlayerDashboard from './comp/PlayerDashboard.jsx'
 import ModeButton from './comp/ModeButton.jsx'
+import { headerLogoLink } from './lib/appLinks.js'
 import StationList from './comp/StationList.jsx'
 import StationEditModal from './comp/StationEditModal.jsx'
 import UpdateNotice from './comp/UpdateNotice.jsx'
@@ -261,16 +262,20 @@ const {
     return () => { clearTimeout(timer); };
   }, [prefersReduced]);
 
+  /* Web → the app on Google Play; Android app → the web player (lib/appLinks.js). */
+  const logoLink = headerLogoLink()
+
   return (
     <div className="container">
 
       <header className="chassis-header metal-surface" ref={headerRef}>
         <a
           className="header-logo-link"
-          href="https://github.com/mrhumildad/builtin"
+          href={logoLink.href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="ONLYPUNKS repository"
+          aria-label={logoLink.label}
+          title={logoLink.label}
         >
           <img className="header-logo" src={logoPng} alt="" />
         </a>
