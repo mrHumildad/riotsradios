@@ -9,6 +9,10 @@
 //   PUT  <base>/__catalog/stations  → { line, edits } → saved row + validation
 //   POST <base>/__catalog/validate  → { ok, output }
 //
+// Writes (anything but GET/HEAD) must be JSON from the dev server's own
+// loopback origin, so a page open in another tab cannot edit the catalog with a
+// "simple" cross-site request while `npm run dev` is running.
+//
 // Only the edited row is re-serialized; a no-op save leaves stations.csv byte
 // for byte identical.
 
@@ -245,7 +249,42 @@ async function deleteStation({ line }) {
   }
 }
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
+const SAFE_METHODS = new Set(['GET', 'HEAD'])
+
+/**
+ * Why a write request must be refused, or null when it may proceed.
+ * `Origin`, when sent, must be a loopback host on the same host:port the request
+ * was addressed to (that also defeats DNS rebinding, whose Host is not loopback).
+ */
+export function writeRequestRejection(method, headers) {
+  if (SAFE_METHODS.has(method)) return null
+
+  const contentType = String(headers['content-type'] ?? '').split(';')[0].trim().toLowerCase()
+  if (contentType !== 'application/json') return 'Content-Type must be application/json'
+
+  const origin = headers.origin
+  if (origin === undefined) return null
+  let originUrl
+  try {
+    originUrl = new URL(origin)
+  } catch {
+    return 'Origin not allowed'
+  }
+  const host = String(headers.host ?? '').toLowerCase()
+  if (!LOOPBACK_HOSTS.has(originUrl.hostname) || originUrl.host !== host) {
+    return 'Origin not allowed'
+  }
+  return null
+}
+
 async function handleApi(req, res, pathname) {
+  const rejection = writeRequestRejection(req.method, req.headers)
+  if (rejection) {
+    sendJson(res, 403, { ok: false, error: rejection })
+    return
+  }
+
   if (req.method === 'GET' && pathname === `${API_PREFIX}stations`) {
     const catalog = await loadCatalog()
     sendJson(res, 200, {
