@@ -1,8 +1,12 @@
 package com.mrhumildad.riotsradios.playback
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
+import androidx.core.content.IntentCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -11,6 +15,7 @@ import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
@@ -21,7 +26,6 @@ import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import androidx.media3.session.SessionResult
 import com.mrhumildad.riotsradios.spectrum.SpectrumBus
 import com.mrhumildad.riotsradios.spectrum.SpectrumTap
 
@@ -40,6 +44,9 @@ import com.mrhumildad.riotsradios.spectrum.SpectrumTap
 class RiotMediaService : MediaLibraryService() {
 
     private lateinit var player: ExoPlayer
+
+    /* What the session hands to controllers: [player] plus station next/previous. */
+    private lateinit var sessionPlayer: StationSkipPlayer
     private var session: MediaLibrarySession? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -84,28 +91,52 @@ class RiotMediaService : MediaLibraryService() {
         },
     )
 
+    /* Single press plays/pauses, double skips forward, triple skips back. */
+    private val headsetTaps = HeadsetTaps(
+        scheduler = object : PlaybackSupervisor.Scheduler {
+            override fun schedule(delayMs: Long, action: () -> Unit): () -> Unit {
+                val runnable = Runnable { action() }
+                mainHandler.postDelayed(runnable, delayMs)
+                return { mainHandler.removeCallbacks(runnable) }
+            }
+        },
+        onSingle = { keyCode -> singlePress(keyCode) },
+        onSkip = { step -> sessionPlayer.let { if (step > 0) it.seekToNext() else it.seekToPrevious() } },
+    )
+
     /**
-     * Headset and Bluetooth next/previous buttons arrive as player commands.
-     * There is no queue to seek through, so the command moves the session to
-     * the neighbouring station in the catalog the page cached — whether the
-     * WebView is still attached or not.
+     * Next/previous from every controller — the notification, the lock screen,
+     * Bluetooth, a car, a watch — reach [StationSkipPlayer] as plain seeks and
+     * become a station switch there. The one thing handled here is the
+     * headset's play/pause button, so that two and three presses can mean
+     * next and previous station.
      */
     private val libraryCallback = object : MediaLibrarySession.Callback {
-        override fun onPlayerCommandRequest(
+        override fun onMediaButtonEvent(
             session: MediaSession,
-            controller: MediaSession.ControllerInfo,
-            playerCommand: Int,
-        ): Int {
-            val step = when (playerCommand) {
-                Player.COMMAND_SEEK_TO_NEXT,
-                Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> 1
-                Player.COMMAND_SEEK_TO_PREVIOUS,
-                Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> -1
-                else -> 0
+            controllerInfo: MediaSession.ControllerInfo,
+            intent: Intent,
+        ): Boolean {
+            val event = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+                ?: return false
+            if (event.keyCode !in TAP_KEYS || isTelevision) return false
+            /* The notification's own play/pause button sends its key to this
+               service by component; it is a tap on a screen, not a headset, and
+               must neither wait nor count towards a skip. */
+            if (intent.component?.packageName == packageName) return false
+            /* The press is counted on key down; the matching up and the repeats
+               of a held button are swallowed so nothing else acts on them. */
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                headsetTaps.press(event.keyCode)
             }
-            if (step != 0 && skipStation(step)) return SessionResult.RESULT_SUCCESS
-            return super.onPlayerCommandRequest(session, controller, playerCommand)
+            return true
         }
+    }
+
+    /* A TV remote's play/pause must answer at once, and nobody double-taps it:
+       Media3 leaves double taps alone on TVs for the same reason. */
+    private val isTelevision: Boolean by lazy {
+        packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
     }
 
     override fun onCreate() {
@@ -141,7 +172,17 @@ class RiotMediaService : MediaLibraryService() {
                     DefaultLoadErrorHandlingPolicy(/* minimumLoadableRetryCount= */ 0)
                 )
             )
+            /* Holds a wake lock and a Wi-Fi lock while a stream plays, so the CPU
+               and the radio stay up with the screen off and a station switched
+               from the lock screen still connects. */
+            .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+
+        sessionPlayer = StationSkipPlayer(
+            player,
+            canSkip = { StationCatalog.canSkip(this) },
+            skip = { step -> skipStation(step) },
+        )
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -241,13 +282,14 @@ class RiotMediaService : MediaLibraryService() {
             }
         })
 
-        session = MediaLibrarySession.Builder(this, player, libraryCallback).build()
+        session = MediaLibrarySession.Builder(this, sessionPlayer, libraryCallback).build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession =
         session ?: error("session requested before onCreate")
 
     override fun onDestroy() {
+        headsetTaps.reset()
         supervisor.stop()
         mainHandler.removeCallbacksAndMessages(null)
         session?.release()
@@ -338,6 +380,15 @@ class RiotMediaService : MediaLibraryService() {
         return true
     }
 
+    /** One press: the key's own meaning — play, pause, or toggle. */
+    private fun singlePress(keyCode: Int) {
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY -> Util.handlePlayButtonAction(sessionPlayer)
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> Util.handlePauseButtonAction(sessionPlayer)
+            else -> Util.handlePlayPauseButtonAction(sessionPlayer)
+        }
+    }
+
     private fun clearSpectrum() {
         spectrumMuted = true
         SpectrumBus.clear()
@@ -354,6 +405,16 @@ class RiotMediaService : MediaLibraryService() {
     }
 
     private companion object {
+        /* The buttons a headset sends for its one multi-function key: wired
+           hook, play/pause, and the separate play and pause some Bluetooth
+           sets use. */
+        val TAP_KEYS = setOf(
+            KeyEvent.KEYCODE_HEADSETHOOK,
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PLAY,
+            KeyEvent.KEYCODE_MEDIA_PAUSE,
+        )
+
         val AUDIO_ATTRIBUTES: AudioAttributes = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)

@@ -60,6 +60,11 @@ object StationCatalog {
     fun stationId(mediaId: String?): String? =
         mediaId?.takeIf { it.startsWith(MEDIA_ID_PREFIX) }?.removePrefix(MEDIA_ID_PREFIX)
 
+    /* The last list read or written, so the player can ask "is there a next
+       station?" on every command query without touching the disk. */
+    @Volatile
+    private var cached: List<Station>? = null
+
     fun replace(context: Context, stations: List<Station>) {
         val rows = JSONArray()
         for (station in stations) {
@@ -74,9 +79,17 @@ object StationCatalog {
             )
         }
         prefs(context).edit().putString(KEY, rows.toString()).apply()
+        cached = stations.filter { it.id.isNotBlank() && it.url.isNotBlank() }
     }
 
     fun read(context: Context): List<Station> {
+        cached?.let { return it }
+        val stations = readStored(context)
+        cached = stations
+        return stations
+    }
+
+    private fun readStored(context: Context): List<Station> {
         val raw = prefs(context).getString(KEY, null) ?: return emptyList()
         val rows = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
         val stations = ArrayList<Station>(rows.length())
@@ -105,11 +118,21 @@ object StationCatalog {
      */
     fun neighbour(context: Context, currentId: String?, step: Int): Station? {
         val stations = read(context)
-        if (stations.isEmpty()) return null
-        val current = stations.indexOfFirst { it.id == currentId }
-        val index = if (current < 0) 0 else Math.floorMod(current + step, stations.size)
+        val index = neighbourIndex(stations.map { it.id }, currentId, step) ?: return null
         return stations[index]
     }
+
+    /** Pure core of [neighbour]: the index [step] away from [currentId],
+        wrapping at both ends; the top of the list when [currentId] is not in
+        it, and null for an empty list. */
+    fun neighbourIndex(ids: List<String>, currentId: String?, step: Int): Int? {
+        if (ids.isEmpty()) return null
+        val current = ids.indexOf(currentId)
+        return if (current < 0) 0 else Math.floorMod(current + step, ids.size)
+    }
+
+    /** More than one station to move between. */
+    fun canSkip(context: Context): Boolean = read(context).size > 1
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

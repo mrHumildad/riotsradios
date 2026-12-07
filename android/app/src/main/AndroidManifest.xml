@@ -65,6 +65,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Media3 WAKE_MODE_NETWORK: keeps the CPU and Wi-Fi up while a stream plays with the screen off. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Playback that outlives the activity, with its media notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
