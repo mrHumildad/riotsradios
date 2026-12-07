@@ -957,8 +957,10 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 1 auto;
-  min-width: 0;
+  /* Never narrower than its keys: a shrunk cluster centred its overflow, which
+     pushed the previous-station key into the plate's left padding. The volume
+     fader is the part of the row that gives ground. */
+  flex: 0 0 auto;
 }
 
 /* Right cluster: the language key and its readout, split from the transport +
