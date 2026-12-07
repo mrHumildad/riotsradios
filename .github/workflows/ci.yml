@@ -38,3 +38,32 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  android-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+
+      # The web bundle, Capacitor config and plugin project under android/ are
+      # generated and gitignored; Gradle cannot configure the app without them.
+      - name: Build the Android web bundle and sync Capacitor
+        run: npm run android:sync
+
+      - name: Kotlin unit tests
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
