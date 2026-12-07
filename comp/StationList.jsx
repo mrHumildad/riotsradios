@@ -37,7 +37,7 @@ function FeedIcon({ src, label }) {
   )
 }
 
-function StationList({ stations, favoriteIds, currentStationIndex, isPlaying, playbackState, onSelectStation, currentShows, trackTitles, onOpenStation, epgByStation, view, activeLanguage, panelStation, onClosePanel, isFavorite, onToggleFavorite, getDaySchedule, onFeedLanguages }) {
+function StationList({ stations, favoriteIds, currentStationIndex, isPlaying, playbackState, onSelectStation, currentShows, trackTitles, onOpenStation, epgByStation, view, activeLanguage, panelStation, onClosePanel, onToggleFavorite, getDaySchedule, onFeedLanguages }) {
   const listRef = useRef(null)
   /* The list plate is the second metallic surface; --metal/--convexity in CSS. */
   const plateRef = useRef(null)

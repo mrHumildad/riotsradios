@@ -32,7 +32,7 @@ const {
     nextStation,
     prevStation
   } = useRadioLogic();
-  const { ids: favoriteIds, isFavorite, toggleFavorite } = useFavorites()
+  const { ids: favoriteIds, toggleFavorite } = useFavorites()
 
   /* Header and footer carry the same metallic finish as the two main plates;
      --metal/--convexity live in styles.css. */
@@ -363,7 +363,6 @@ const {
         activeLanguage={activeLanguage}
         panelStation={stationPanelStation}
         onClosePanel={closeStationPanel}
-        isFavorite={isFavorite}
         onToggleFavorite={toggleFavorite}
         getDaySchedule={getDaySchedule}
         onFeedLanguages={setFeedLanguages}

@@ -1,0 +1,10 @@
+dist/
+dist-android/
+android/
+android-builds/
+node_modules/
+.kilo/
+public/EPGs/
+package-lock.json
+stations.csv
+CHANGELOG.md
