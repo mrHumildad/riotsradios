@@ -961,8 +961,8 @@ body::after {
   min-width: 0;
 }
 
-/* Right cluster: the language key, split from the transport + volume block by
-   an engraved hairline. */
+/* Right cluster: the language key and its readout, split from the transport +
+   volume block by an engraved hairline. */
 .ctrl-right {
   position: relative;
   display: flex;
@@ -1080,16 +1080,10 @@ body::after {
   padding: 0 0.35rem;
 }
 
-/* Language key: same deck key, its own red so it never reads as a mode. The
-   face carries the active two-letter code, or * while every language shows,
-   set as large as the key can hold — this one is read, not just recognised. */
+/* Language key: same deck key, its own red so it never reads as a mode. Its
+   face is a globe; the language on show is read off the mini CRT beside it. */
 .push-btn.lang-btn {
   flex: 0 0 auto;
-  font-family: var(--font-stencil);
-  font-size: clamp(0.78rem, 3.6dvh, 1.15rem);
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1;
   -webkit-tap-highlight-color: transparent;
   color: #2a0600;
   background: linear-gradient(to bottom, #ff7a5c 0%, #e0341c 50%, #8f1103 100%);
@@ -1100,14 +1094,79 @@ body::after {
     inset 0 -2px 0 rgba(0,0,0,.25);
 }
 
-/* The any-language marker is one asterisk, and at the key's own type size the
-   glyph reads as a dot. The slot scales it up and drops it onto the baseline
-   the two-letter codes sit on, so both faces have the same visual weight. */
-.lang-btn .lang-btn-code.is-all {
-  font-size: 1.6em;
-  line-height: 0.75;
-  transform: translateY(0.1em);
+.lang-ctl {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
 }
+
+/* A two-character copy of the main display: the same phosphor glass, bezel,
+   scanlines, bloom and amber type as .crt-display / .display-text. */
+.lang-crt {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(2.2rem, 9dvh, 2.9rem);
+  height: clamp(1.6rem, 6.5dvh, 2.1rem);
+  padding: 0 0.3rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.10) 0%, transparent 58%),
+    linear-gradient(180deg, #3b3c38 0%, #2a2b27 26%, #1c1d1a 58%, #121311 82%, #0b0c0a 100%);
+  border: 2px solid #3a2000;
+  box-shadow:
+    inset 0 3px 10px rgba(0,0,0,.95),
+    inset 0 0 40px rgba(232,160,0,.03),
+    0 0 4px var(--amber-dim);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lang-crt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0,0,0,.35) 2px,
+    rgba(0,0,0,.35) 4px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lang-crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(232,160,0,.12) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.lang-crt-code {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-stencil);
+  font-size: clamp(0.82rem, 2.6dvh, 1.05rem);
+  font-weight: 700;
+  letter-spacing: .12em;
+  margin-right: -.12em; /* the tracking after the last glyph, so it centres */
+  line-height: 1;
+  color: var(--amber);
+  text-shadow:
+    0 0 6px var(--amber),
+    0 0 22px var(--amber-glow-sm),
+    0 0 50px rgba(232,160,0,.06);
+}
+
+.lang-ctl.is-disabled .lang-crt { cursor: default; }
+.lang-ctl.is-disabled .lang-crt-code { opacity: .35; text-shadow: none; }
 
 /* Play / Stop button — green when stopped (play), red when playing (stop) */
 .push-btn.play-btn {
@@ -2782,7 +2841,8 @@ body::after {
   .transport-btns               { gap: 0.25rem; }
   .push-btn                     { min-width: 2.1rem; min-height: 2.1rem; padding: 0 0.2rem; }
   .push-btn.skip-btn            { min-width: 1.6rem; min-height: 1.6rem; }
-  .push-btn.lang-btn            { font-size: 0.72rem; }
+  .lang-crt                     { min-width: 1.95rem; height: 1.6rem; padding: 0 0.2rem; }
+  .lang-ctl                     { gap: 0.25rem; }
   .vol-rail                     { flex: 1 1 auto; padding: 0 0.32rem; min-width: 3.2rem; }
   .ctrl-right                   { gap: 0.25rem; margin-left: 0.3rem; padding-left: 0.42rem; }
 }

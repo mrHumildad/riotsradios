@@ -219,22 +219,43 @@ function PlayerDashboard({
             key lives at the right of the header (comp/ModeButton.jsx). */}
         <div className="ctrl-right">
 
-          <button
-            type="button"
-            id="lang-btn"
-            className="push-btn skip-btn lang-btn"
-            onClick={onCycleLanguage}
-            disabled={!hasLanguages}
-            aria-label={`Language: ${languageLabel}. Click for ${nextLanguageLabel}.`}
-            title={`Showing ${languageLabel} — click for ${nextLanguageLabel}`}
-          >
-            <span
-              className={`lang-btn-code${language ? '' : ' is-all'}`}
-              aria-hidden="true"
+          {/* The language control: a key with a globe glyph, then a two-character
+              CRT readout of the language on show (** while every language
+              shows). The readout is the key's display, so it cycles too. */}
+          <div className={`lang-ctl${hasLanguages ? '' : ' is-disabled'}`}>
+            <button
+              type="button"
+              id="lang-btn"
+              className="push-btn skip-btn lang-btn"
+              onClick={onCycleLanguage}
+              disabled={!hasLanguages}
+              aria-label={`Language: ${languageLabel}. Click for ${nextLanguageLabel}.`}
+              title={`Showing ${languageLabel} — click for ${nextLanguageLabel}`}
             >
-              {language ? language.toUpperCase() : '*'}
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="8" cy="8" r="6.2" />
+                <ellipse cx="8" cy="8" rx="2.6" ry="6.2" />
+                <path d="M2 8h12M3 4.8h10M3 11.2h10" />
+              </svg>
+            </button>
+            <span
+              className={`lang-crt${language ? '' : ' is-all'}`}
+              aria-hidden="true"
+              onClick={hasLanguages ? onCycleLanguage : undefined}
+            >
+              <span className="lang-crt-code">
+                {hasLanguages ? (language ? language.slice(0, 2).toUpperCase() : '**') : '--'}
+              </span>
             </span>
-          </button>
+          </div>
 
         </div>
 
