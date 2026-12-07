@@ -3,6 +3,20 @@
 Copy-paste "What's new" text, newest first. CHANGELOG.md is the technical log;
 this file is only what listeners read.
 
+## v2.3.0 — 2026-12-07
+
+**en-US**
+
+```
+- New: skip stations from the lock screen and notification, no unlocking
+- New: on headphones, press play/pause twice for the next station, three times for the previous
+- New look for the controls: amber glass keys, a green play key and an LED volume bar
+- The globe key shows every language; the two-letter display steps to the next one
+- The list mode key moves to the top bar
+- The splash screen and TV banner show the amber logo
+- Clearer close key on station info
+```
+
 ## v2.2.0 — 2026-12-07
 
 **en-US**

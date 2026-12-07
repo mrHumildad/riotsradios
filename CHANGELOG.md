@@ -1,5 +1,11 @@
 # riotsradios
 
+## 2.3.0
+
+### Minor Changes
+
+- Skip stations without unlocking the phone: the Android media notification, lock screen, Bluetooth, Android Auto and Wear now show previous/next buttons that switch to the neighbouring station in the app's own order. On a headset's play/pause button, one press plays or pauses, two skip to the next station and three to the previous one. Streams keep the CPU and Wi-Fi awake while playing, so a switch made with the screen off still connects.
+
 ## 2.2.0
 
 ### Minor Changes
