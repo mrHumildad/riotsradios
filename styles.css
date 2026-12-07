@@ -2853,7 +2853,10 @@ body::after {
   display: block;
   width: min(72vw, 19rem);
   height: auto;
-  /* the artwork is on black, matching the splash backdrop */
+  max-height: 70dvh;
+  object-fit: contain;
+  /* the header's amber mark on transparency, over the black backdrop */
+  filter: drop-shadow(0 0 14px rgba(232,160,0,.35));
   animation: splash-flicker .45s steps(2, end) 2;
 }
 

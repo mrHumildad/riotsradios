@@ -4,15 +4,15 @@
 One logo, two places: the site already ships it, so the APK derives its icons
 from the same files instead of keeping hand-made copies in sync.
 
-    public/logob_transp_ffc107.png   amber mark on transparency -> launcher icons
-    public/splash-logo.png           white mark on black        -> splash bitmaps
+    public/logob_transp_ffc107.png   amber mark on transparency -> launcher icons, splash bitmaps
+    public/splash-logo.png           white mark on black        -> TV banner
 
 Output goes to android/app/src/main/res/:
 
     mipmap-*/ic_launcher.png             legacy square icon (48-192 px)
     mipmap-*/ic_launcher_round.png       same, circular-masked
     mipmap-*/ic_launcher_foreground.png  adaptive foreground on a 108dp canvas
-    drawable*/splash.png                 launch splash, one per density/rotation
+    drawable*/splash.png                 launch splash, one per density/rotation (the header logo)
     drawable-xhdpi/tv_banner.png         Android TV home-screen banner (320x180)
 
 The adaptive background stays in values/ic_launcher_background.xml (#000000).
@@ -125,8 +125,10 @@ def render() -> dict[Path, bytes]:
             fitted(logo, (foreground_px, foreground_px), FOREGROUND_SCALE, TRANSPARENT),
         )
 
+    # The splash shows the same amber mark as the app header (and, from Android 12,
+    # the adaptive launcher icon the system splash draws), so launch and app match.
     for directory, size in SPLASHES.items():
-        add(RES / directory / "splash.png", fitted(splash_mark, size, SPLASH_SCALE, BLACK))
+        add(RES / directory / "splash.png", fitted(logo, size, SPLASH_SCALE, BLACK))
 
     # The banner sits on the TV home screen next to posters and video thumbnails:
     # black ground, mark centred with breathing room rather than edge to edge.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import logoPng from '/logob_transp_ffc107.png'
 
-/* Boot splash: the brand emblem, then a short fade-out. Self-removing, so the
+/* Boot splash: the header's amber emblem, then a short fade-out. Self-removing, so the
    overlay never stays in the DOM once it has played. */
 const HOLD_MS = 1100
 const FADE_MS = 320
@@ -36,10 +37,10 @@ function SplashScreen() {
     >
       <img
         className="splash-logo"
-        src={`${import.meta.env.BASE_URL}splash-logo.png`}
+        src={logoPng}
         alt=""
-        width="720"
-        height="656"
+        width="1022"
+        height="1122"
         decoding="async"
         fetchPriority="high"
       />
