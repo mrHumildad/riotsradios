@@ -4,7 +4,7 @@ Free Community Radio Player — a web-based radio tuner for independent and non 
 
 ## Features
 
-- Stream 30+ community radio stations from around the world
+- Stream 89 community radio stations from around the world
 - Retro-futuristic "post-punk" interface with amber CRT aesthetics
 - Station list with live playback controls
 - Real audio spectrum where the station allows CORS, with a clearly labelled `SIM` fallback otherwise
@@ -140,18 +140,55 @@ npm run catalog:check   # exit 2 when this snapshot has drifted (runs on prebuil
 
 A network failure only warns, so an offline build still works. `VITE_CATALOG_BASE_URL` points the feed at a staging deployment; `VITE_CATALOG_SYNC=0` disables the runtime sync, and `=1` forces it on in development (where it is off by default because the dev editor writes `stations.csv`).
 
-## Development
+## Getting Started
+
+### Prerequisites
+
+- Node.js 22 (what CI uses) and npm
+- For the Android app only: JDK 21, the Android SDK (platform 36 and build tools,
+  usually through Android Studio) and `ANDROID_HOME` or `android/local.properties`
+  pointing at it
+
+### Web
 
 ```bash
 npm install
-npm run dev
+npm run dev        # dev server at http://localhost:5173/riotsradios/ with the station editor
+npm test           # unit tests (node:test)
+npm run lint       # ESLint
+npm run build      # validates the catalog, then builds dist/ for GitHub Pages
+npm run preview    # serve the production build locally
 ```
 
-## Build
+`npm run build` runs `validate:stations` and `catalog:check` first; a catalog
+check that cannot reach the network only warns.
+
+### Android
 
 ```bash
-npm run build
+npm run android:build    # cleartext config + spectrum bands + dist-android + cap sync + debug APK
+npm run android:open     # open the project in Android Studio
+cd android && ./gradlew testDebugUnitTest   # Kotlin unit tests
 ```
+
+Release builds (`npm run android:bundle`, `npm run release:android`) need the
+upload key: the four `RIOTS_UPLOAD_*` properties in `~/.gradle/gradle.properties`,
+never in the repository. The full signing and Play Console checklist is in
+[docs/PLAY-STORE-LAUNCH.md](docs/PLAY-STORE-LAUNCH.md).
+
+### Environment variables
+
+All optional; copy `.env.example` to `.env` to set them. Vite reads them at build time.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `VITE_EPG_BASE_URL` | `https://mrhumildad.github.io/riotsradios-epg` | Where the EPG manifest and guides are fetched |
+| `VITE_CATALOG_BASE_URL` | `https://mrhumildad.github.io/riotsradios-epg` | Where the published station catalog is fetched (`/catalog/`) |
+| `VITE_CATALOG_SYNC` | on in production, off in development | `1` forces runtime catalog sync on, `0` turns it off everywhere |
+| `VITE_APP_VERSION_URL` | `https://mrhumildad.github.io/riotsradios/version.json` | Published version the web update notice compares against |
+
+`APP_BUILD=1` is set by `npm run build:android` only; it lets the Android bundle
+carry the plain-HTTP stations allowlisted in `data/cleartext-hosts.json`.
 
 ## Stream Health
 
@@ -220,4 +257,4 @@ notice would never fire.
 
 ## License
 
-MIUC(Me Invitarás Una Cerveza)
+[ISC](LICENSE). And MIUC (Me Invitarás Una Cerveza) if you enjoy it.
