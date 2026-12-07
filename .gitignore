@@ -9,3 +9,9 @@
 *.jks
 *.keystore
 android/local.properties
+# Local notes, plans and outreach drafts — kept on disk, not published.
+/.kilo/
+/supportnotes
+/backup
+/CAMBIOLOG.md
+/Mapa-De-Radios-Completo.csv
