@@ -971,8 +971,10 @@ body::after {
   gap: 0.35rem;
   flex: 0 0 auto;
   min-width: 0;
-  margin-left: clamp(0.35rem, 2.4vw, 1.1rem);
-  padding-left: clamp(0.5rem, 2.4vw, 1.15rem);
+  /* A wide gutter either side of the hairline, so the language control reads
+     as its own group rather than a fifth transport key. */
+  margin-left: clamp(0.7rem, 3.6vw, 1.75rem);
+  padding-left: clamp(0.7rem, 3.6vw, 1.75rem);
 }
 
 .ctrl-right::before {
@@ -2848,7 +2850,7 @@ body::after {
   .lang-crt                     { --lang-crt-h: 2.1rem; --lang-crt-w: 1.35; padding: 0 0.15rem; }
   .lang-ctl                     { gap: 0.25rem; }
   .vol-rail                     { flex: 1 1 auto; padding: 0 0.32rem; min-width: 3.2rem; }
-  .ctrl-right                   { gap: 0.25rem; margin-left: 0.3rem; padding-left: 0.42rem; }
+  .ctrl-right                   { gap: 0.25rem; margin-left: 0.7rem; padding-left: 0.7rem; }
 }
 
 /* Height-cap breakpoints — prevent overflow on short mobile viewports */
