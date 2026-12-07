@@ -3,6 +3,19 @@
 Copy-paste "What's new" text, newest first. CHANGELOG.md is the technical log;
 this file is only what listeners read.
 
+## v2.2.0 — 2026-12-07
+
+**en-US**
+
+```
+- New look for the player's controls: amber glass keys, a green play key and an amber LED volume bar
+- The globe key shows every language again; the two-letter display beside it steps to the next language
+- The list mode key moves to the top bar
+- The logo opens the app on Google Play, or the web player from inside the app
+- The splash screen and the TV banner show the amber logo
+- Clearer close key on station info
+```
+
 ## v2.1.0 — 2026-11-13
 
 **en-US**

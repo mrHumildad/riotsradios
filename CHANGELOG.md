@@ -1,5 +1,17 @@
 # riotsradios
 
+## 2.2.0
+
+### Minor Changes
+
+- The control row is restyled in the displays' own phosphor glass: amber glyphs and glow on scanlined keys, a green play key, and the volume becomes an amber LED bar that lights up to the lever.
+- The language control splits in two: the globe key always returns to every language, and the two-character readout is its own key that steps through the languages.
+- The list-mode key moves into the header, in place of the unused menu button.
+- The header logo opens the Google Play listing on the web and the web player inside the app; the footer credits humble_warez, linked to the author's page.
+- The splash screens and the Android TV banner show the header's amber logo.
+- The station panel's close key is a filled red key with a heavy cross.
+- Android release builds are shrunk and minified with R8, and app backup is disabled; the dev catalog editor refuses cross-origin and non-JSON writes; dependency updates and npm audit fixes.
+
 ## 2.1.0
 
 ### Minor Changes
