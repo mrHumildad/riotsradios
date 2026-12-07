@@ -125,7 +125,17 @@ function StationPanel({ station, epg, getDaySchedule, onClose }) {
             title="Back to the list"
             autoFocus
           >
-            ✕
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+            </svg>
           </button>
         </div>
       </div>

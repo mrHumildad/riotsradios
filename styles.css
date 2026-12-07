@@ -2299,7 +2299,6 @@ body::after {
 
 /* The close key is shared with the development catalog editor, which is still
    a real dialog. */
-.station-panel-close,
 .station-modal-close {
   font-family: var(--font-stencil);
   /* The ✕ is a key face of its own: bold and as large as the key holds, so it
@@ -2320,11 +2319,72 @@ body::after {
   transition: color .12s ease, border-color .12s ease;
 }
 
-.station-panel-close:hover,
 .station-modal-close:hover {
   color: var(--red-live);
   border-color: var(--red-live);
   background: rgba(255,46,46,.14);
+}
+
+/* Station panel close: a filled red deck key with a heavy white cross, so the
+   way back to the list reads at a glance over any guide or feed behind it.
+   White on the fill is 4.8:1 at its lightest (top), 6.2:1 at the middle where
+   the cross sits and 9.3:1 at the bottom (WCAG AA throughout). The key matches the news and homepage keys beside it; on touch
+   screens its hit area reaches 44px without changing that row. */
+.station-panel-close {
+  position: relative;
+  width: clamp(1.75rem, 6dvh, 2.25rem);
+  height: clamp(1.75rem, 6dvh, 2.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  color: #fff;
+  background: linear-gradient(to bottom, #d8303a 0%, #c0182a 55%, #8f1103 100%);
+  border: 1px solid #5e0a02;
+  border-radius: 4px;
+  box-shadow:
+    0 3px 0 #5e0a02,
+    0 5px 8px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter .12s ease, transform .08s ease, box-shadow .08s ease;
+}
+
+.station-panel-close svg {
+  width: 58%;
+  height: 58%;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.45));
+}
+
+.station-panel-close:hover {
+  filter: brightness(1.12);
+}
+
+.station-panel-close:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 #5e0a02,
+    0 2px 4px rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.2);
+}
+
+.station-panel-close:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .station-panel-close::after {
+    content: "";
+    position: absolute;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
 }
 
 /* Header actions: news log, homepage link, then close. */
