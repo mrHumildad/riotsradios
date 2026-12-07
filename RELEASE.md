@@ -3,6 +3,19 @@
 Copy-paste "What's new" text, newest first. CHANGELOG.md is the technical log;
 this file is only what listeners read.
 
+## v2.1.0 — 2026-11-13
+
+**en-US**
+
+```
+- New: station info opens in the list itself, with the guide, website and news log where the rows were
+- New: every station has an info button, even one without a guide
+- New: the mode key now also steps to station info
+- New: a metallic finish on the player's frame
+- The language filter now sits with the player's controls
+- Refreshed: the logos for Radio Bip and Radio Malva
+```
+
 ## v2.0.0 — 2026-11-12
 
 **en-US**

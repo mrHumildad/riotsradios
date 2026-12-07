@@ -133,8 +133,10 @@ Per row, never in bulk — `stream_broken` also covers genuinely dead URLs:
 5. `npm run validate:stations` now reports it as "carried by the app only"; the
    Pages build stays at 35 stations, the Android build shows 39.
 
-Still open: `healthBadge()` says "browsers block on HTTPS" for `http_only`, which
-is wrong inside the app — it needs a native variant of that copy.
+Fixed: `healthBadge()` takes `{ native: true }` and suppresses every health
+badge inside the app; its rows show only the ad badges — `PREROLL AD` (yellow,
+from `has_preroll`) or `CONTAINS ADS` (red, from `has_ads`). The web build keeps
+the health badges except on a preroll row, whose yellow badge is shown first.
 
 ## 7. What was verified, and where
 

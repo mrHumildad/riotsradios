@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { applyLanguageOverlay } from '../lib/catalogLanguage.js'
+import { applyLanguageOverlay, applyPrerollOverlay } from '../lib/catalogLanguage.js'
 
 const PUBLISHED = [
   'id,name,countrycode,mailto',
@@ -58,4 +58,24 @@ test('applyLanguageOverlay: a short row does not shift the new value', () => {
     applyLanguageOverlay(published, snapshot),
     'id,name,countrycode,language\n1,One,,ca\n'
   )
+})
+
+test('applyPrerollOverlay: appends the snapshot has_preroll column', () => {
+  const published = 'id,name,mailto\n1,One,a@example.org\n2,Two,\n'
+  const snapshot = 'id,name,mailto,has_preroll\n1,One,a@example.org,true\n2,Two,\n'
+  assert.equal(
+    applyPrerollOverlay(published, snapshot),
+    'id,name,mailto,has_preroll\n1,One,a@example.org,true\n2,Two,,\n'
+  )
+})
+
+test('applyPrerollOverlay: the published file wins once it has the column', () => {
+  const published = 'id,name,has_preroll\n1,One,\n'
+  const snapshot = 'id,name,has_preroll\n1,One,true\n'
+  assert.equal(applyPrerollOverlay(published, snapshot), published)
+})
+
+test('applyPrerollOverlay: no marker column in the snapshot leaves the file alone', () => {
+  const published = 'id,name\n1,One\n'
+  assert.equal(applyPrerollOverlay(published, 'id,name,language\n1,One,ca\n'), published)
 })

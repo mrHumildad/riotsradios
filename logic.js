@@ -7,12 +7,14 @@ import {
   getCatalogVersion,
 } from './stations.js'
 import { createPlaybackController } from './lib/playbackController.js'
+import { createPrerollJingle } from './lib/prerollJingle.js'
 import { createSpectrumAnalyzer } from './lib/spectrumAnalyzer.js'
 import { createNativeSpectrum, nativePlaybackAvailable } from './lib/nativeSpectrum.js'
 import { createNativePlaybackController } from './lib/nativePlayback.js'
 import { getCurrentShow as computeCurrentShow, getDaySchedule as computeDaySchedule } from './lib/epg.js'
 import { loadEpgData } from './lib/epgFeed.js'
 import { readIcyTitle } from './lib/icy.js'
+import { stationHasPreroll } from './lib/stations.js'
 
 /* ICY titles cost one connection per stream, so only the station on air is
    read. A station that refuses the Icy-MetaData preflight a couple of times is
@@ -47,6 +49,18 @@ export function useRadioLogic() {
   /* The station whose title the native player currently owns: Media3 hears the
      stream directly, so the web poller must not overwrite it with a blank. */
   const nativeTrackIdRef = useRef(null)
+  /* A new tap supersedes an older selection — including one still waiting on a
+     preroll jingle. */
+  const selectTokenRef = useRef(0)
+  const prerollRef = useRef(null)
+
+  /* Built once; the module only creates an <audio> element when a preroll
+     station is tapped. */
+  if (!prerollRef.current) {
+    prerollRef.current = createPrerollJingle({
+      src: `${import.meta.env.BASE_URL}audio/riotsradio-jingle.mp3`,
+    })
+  }
 
   const [currentStationIndex, setCurrentStationIndex] = useState(0)
   const [playbackState, setPlaybackState] = useState('idle')   /* idle | loading | playing | stalled | error */
@@ -111,6 +125,12 @@ export function useRadioLogic() {
   useEffect(() => {
     const id = setInterval(() => setTimeTick(t => t + 1), 60000)
     return () => clearInterval(id)
+  }, [])
+
+  /* A jingle never outlives the app instance. */
+  useEffect(() => () => {
+    selectTokenRef.current += 1
+    prerollRef.current?.cancel()
   }, [])
 
   /* One audio element per app instance, created after mount (never during
@@ -316,6 +336,10 @@ export function useRadioLogic() {
     logStationClick(stations[index])
     if (index === currentIndexRef.current && controllerRef.current?.getState() === 'playing') return
 
+    const token = ++selectTokenRef.current
+    /* A new tap supersedes a jingle that is still running. */
+    prerollRef.current?.cancel()
+
     if (currentIndexRef.current !== index) {
       const prevEl = document.getElementById(`station-${currentIndexRef.current}`)
       if (prevEl) prevEl.classList.remove('playing')
@@ -324,16 +348,41 @@ export function useRadioLogic() {
     currentIndexRef.current = index
     setCurrentStationIndex(index)
 
-    const controller = await readyController()
-    if (!controller) return
-
     const station = stations[index]
     const cors = supportsAnalyzer(station.health, spectrumSourceRef.current === 'native')
+    const wantsPreroll = stationHasPreroll(station)
+    /* The previous stream must not play under the ident. */
+    if (wantsPreroll) {
+      controllerRef.current?.stop()
+      applyState('loading')
+    }
+    /* Start the jingle inside the tap's gesture, before the engine resolves.
+       The stream follows once it ends (or immediately when the file is not
+       there). */
+    const preroll = wantsPreroll ? prerollRef.current?.play() : null
+
+    const controller = await readyController()
+    if (!controller || token !== selectTokenRef.current) return
+
+    if (preroll) {
+      await preroll
+      if (token !== selectTokenRef.current) return
+    }
+
     setCanAnalyze(cors ? ensureSpectrum() : false)
     controller.play(station.url, { cors, station })
-  }, [ensureSpectrum, readyController])
+  }, [applyState, ensureSpectrum, readyController])
 
   const togglePlay = useCallback(async () => {
+    /* A toggle supersedes any selection still waiting on the engine or jingle. */
+    selectTokenRef.current += 1
+    /* While the ident is playing the transport cancels it instead of tuning. */
+    if (prerollRef.current?.isActive()) {
+      prerollRef.current.cancel()
+      applyState('idle')
+      return
+    }
+
     const controller = await readyController()
     const station = stations[currentIndexRef.current]
     if (!controller || !station) return
@@ -347,7 +396,7 @@ export function useRadioLogic() {
       setCanAnalyze(cors ? ensureSpectrum() : false)
       controller.play(station.url, { cors, station })
     }
-  }, [ensureSpectrum, readyController])
+  }, [applyState, ensureSpectrum, readyController])
 
   const changeVolume = useCallback((val) => {
     const vol = parseFloat(val)

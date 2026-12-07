@@ -21,7 +21,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { REQUIRED_COLUMNS, parseStationRows } from '../lib/stations.js'
 import { assessCatalogCsv, catalogHeaders } from '../lib/catalog.js'
 import { catalogUrl, parseCatalogManifest } from '../lib/catalogFeed.js'
-import { applyLanguageOverlay } from '../lib/catalogLanguage.js'
+import { applyLanguageOverlay, applyPrerollOverlay } from '../lib/catalogLanguage.js'
 
 const CSV_PATH = 'stations.csv'
 const HEALTH_PATH = 'data/health.json'
@@ -201,9 +201,10 @@ async function main() {
     if (args.strict) console.warn(`⚠️  ${HEALTH_PATH} not synced: ${health.reason}`)
   }
 
-  /* Keep the snapshot's `language` column across the swap. Once the published
-     file has its own column, `adopted` is the published bytes unchanged. */
-  const adopted = applyLanguageOverlay(remote, local || '')
+  /* Keep the snapshot-only columns across the swap. Preroll is applied first so
+     the result is `…,has_preroll,language`, matching the committed snapshot.
+     Once the published file has both columns, `adopted` is unchanged bytes. */
+  const adopted = applyLanguageOverlay(applyPrerollOverlay(remote, local || ''), local || '')
   const localHash = local === null ? null : sha256(local)
   if (localHash === sha256(adopted)) {
     console.log(`✅ ${CSV_PATH} matches the published catalog (${manifest.version.slice(0, 12)})`)

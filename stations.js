@@ -6,6 +6,7 @@ import { readCatalogCache, writeCatalogCache } from './lib/catalogCache.js'
 import { fetchCatalog, CATALOG_BASE_URL } from './lib/catalogFeed.js'
 import { parseAllowlist } from './lib/cleartext.js'
 import { buildStationReport, describeStation } from './lib/stationReport.js'
+import { applyPrerollOverlay } from './lib/catalogLanguage.js'
 
 import { isPlayableStation } from './lib/stations.js'
 export { isValidStreamUrl, parseStationRows, isPlayableStation } from './lib/stations.js'
@@ -101,7 +102,12 @@ export function syncCatalog() {
     if (!remote) return { changed: false, reason: 'unreachable' }
     if (!remote.changed) return { changed: false, reason: 'current' }
 
-    const verdict = assessCatalogCsv(remote.csv, { current: stations })
+    /* `has_preroll` is app-owned and may not be published yet: keep the
+       snapshot's markers across the swap, exactly like the language overlay at
+       build time. Once the published file has the column, it wins. */
+    const adoptedCsv = applyPrerollOverlay(remote.csv, source.csv)
+
+    const verdict = assessCatalogCsv(adoptedCsv, { current: stations })
     if (!verdict.ok) {
       if (DEV) console.warn('[catalog] refused the published catalog:', verdict.errors)
       return { changed: false, reason: 'rejected', errors: verdict.errors }
@@ -110,7 +116,7 @@ export function syncCatalog() {
     const nextHealth = remote.health
       ? { ...healthSnapshot, ...remote.health }
       : healthSnapshot
-    const next = buildCatalog(remote.csv, {
+    const next = buildCatalog(adoptedCsv, {
       health: nextHealth,
       cleartextHosts,
       hideUnplayable: !DEV,
@@ -122,8 +128,8 @@ export function syncCatalog() {
 
     healthSnapshot = nextHealth
     stations.splice(0, stations.length, ...next)
-    source = { version: remote.version, csv: remote.csv, origin: 'remote' }
-    writeCatalogCache(remote.version, remote.csv, nextHealth)
+    source = { version: remote.version, csv: adoptedCsv, origin: 'remote' }
+    writeCatalogCache(remote.version, adoptedCsv, nextHealth)
 
     if (DEV) {
       console.info(
@@ -242,6 +248,8 @@ function logStationFields(e) {
   console.log('homepage      ', e.homepage || '—')
   console.log('favicon       ', e.favicon || '—')
   console.log('mailto        ', e.mailto || '—')
+  console.log('ads           ', e.ads ? 'contains ads' : '—')
+  console.log('preroll       ', e.preroll ? '30-second jingle' : '—')
   console.log('epg           ', e.epg || '—')
   console.log('health        ', e.health || 'not probed')
   console.log('missing       ', e.missing.join(', ') || 'nothing')

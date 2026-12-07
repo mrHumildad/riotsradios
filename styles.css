@@ -1627,8 +1627,8 @@ body::after {
   line-height: 1.35;
 }
 
-/* Third line, shared: the place and the stream's health badge alternate in
-   this slot, so a failing stream never pushes the row to a fifth line. */
+/* Second line, shared: the place and the programme on air alternate in this
+   slot, so a guide never pushes the row to a fifth line. */
 .station-meta-line {
   display: flex;
   align-items: center;
@@ -1988,21 +1988,30 @@ body::after {
   line-height: 1.4;
 }
 
-/* Station name / show name alternation container */
+/* Station name / badge alternation container */
 .station-name-container {
   min-height: 1.35em;
   overflow: hidden;
   position: relative;
 }
 
-.station-name-container .station-name-line,
-.station-name-container .station-show-text {
+.station-name-container .station-name-line {
   min-width: 0;
   line-height: 1.45;
 }
 
-/* Show title that alternates with station name: the live dot holds its place and
-   only the title scrolls when it is wider than the name column. */
+/* The badge sits on the headline's own line box, centred against the name: it
+   is sized to the name's line height so it fills the line instead of floating
+   tiny inside it. */
+.station-name-badge {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+
+/* Programme title that alternates with the place on the second line: the live
+   dot holds its place and only the title scrolls when it is wider than the
+   column. */
 .station-show-text {
   display: flex;
   align-items: center;
@@ -2026,7 +2035,7 @@ body::after {
   min-width: 0;
 }
 
-/* now-playing variant of the row headline — secondary to the name and the story */
+/* now-playing variant of the programme slot — secondary to the place */
 .station-show-text.is-track { color: var(--warm-gray); }
 
 .station-show-text .station-track-mark {

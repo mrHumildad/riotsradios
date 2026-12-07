@@ -162,9 +162,15 @@ npm run catalog:sync    # adopts stations.csv and data/health.json
 ```
 
 - `data/health.json` holds status, HTTP code, content type, CORS capability, latency and consecutive failures.
-- The app shows `UNSTABLE` after a failed check, `OFFLINE` after three in a row, and `HTTP ONLY` for streams browsers block on HTTPS. `LIVE` is implicit.
+- `PREROLL AD` (yellow) marks a station that opens with the 30-second RiotsRadio jingle, from `has_preroll`; `CONTAINS ADS` (red) marks advertisements inside the station's broadcast, from `has_ads`. Preroll is shown in every build because it changes what a tap does. The app and the dev list show no health tags; the production web build keeps `UNSTABLE` after two failed checks, `OFFLINE` after three, and `HTTP ONLY` for streams it blocks. `LIVE` is implicit.
 - `.github/workflows/catalog-sync.yml` refreshes both snapshots daily and opens a PR; `.github/workflows/ci.yml` runs tests, catalog/EPG validation and the build on every push and PR.
 - `cors` in the snapshot is what the audio analyzer needs: `any`/`origin` can be analyzed, `null` cannot.
+
+### Preroll jingle
+
+A row marked `has_preroll=true` plays `public/audio/riotsradio-jingle.mp3` when tapped, capped at 30 seconds, before the stream is tuned. The file is optional: a missing or unplayable jingle resolves immediately and the station starts. Put the final mix at that path; prompt sheets for six styles are in [docs/JINGLE-PROMPTS.md](docs/JINGLE-PROMPTS.md).
+
+Until the published catalog from riotsradios-epg carries the column, the app snapshot's `has_preroll` values are re-applied across catalog syncs, the same way the `language` column is preserved.
 
 ## Tests
 

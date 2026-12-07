@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { healthBadge } from '../lib/health.js'
-import { stationPlace } from '../lib/stations.js'
+import { isNativeApp } from '../lib/appUpdate.js'
+import { stationPlace, appBadge } from '../lib/stations.js'
 import { formatMinutes, getEpgWindow } from '../lib/epg.js'
 import MarqueeText from './MarqueeText'
 /* Brand mark shown when a station has no artwork or its icon URL is dead. */
@@ -14,18 +15,25 @@ function StationItem({ station, index, isActive, isSelected, playState, isFavori
   const [iconFailed, setIconFailed] = useState(false)
   /* Which of the two third-line fields is showing. */
   const [metaStep, setMetaStep] = useState(0)
-  const badge = healthBadge(station.health)
+  /* The app and the dev list show the ad badges and no health tags: the
+     allowlist plays rows the website blocks, and one failed probe is not worth
+     a label. A preroll badge is shown in every build because the jingle gate
+     changes what a tap does; the production web build keeps health badges for
+     the rest. */
+  const adsOnly = isNativeApp() || import.meta.env.DEV === true
+  const adBadge = appBadge(station)
+  const badge = adBadge?.tone === 'warn' ? adBadge : adsOnly ? adBadge : healthBadge(station.health)
   const place = stationPlace(station)
   /* Second line: the catalog's free-text place (city, province for most rows)
      with the country code in brackets after it. */
   const countryCode = String(station.countrycode || '').trim()
   const placeLine = place && countryCode ? `${place} (${countryCode})` : place
-  /* The place and the stream's health share one line: they alternate in place
-     instead of the badge pushing the row to a fifth line. A station with only
-     one of the two simply shows that one. */
+  /* The badge shares the headline with the name instead of taking a line of its
+     own, so a failing stream never pushes the row to a fifth line. A station
+     with no badge simply keeps its name. */
   const showBadge = Boolean(badge && badge.tone !== 'ok')
-  const metaKinds = [placeLine && 'place', showBadge && 'badge'].filter(Boolean)
-  const metaKey = metaKinds.join('|')
+  const headlineKinds = ['name', showBadge && 'badge'].filter(Boolean)
+  const headlineKey = showBadge ? 'badge' : ''
   /* The row the player owns also reports what the stream is doing: stopped is
      left to the plain red selected style, error and loading get their own
      blinking marker. A stalled stream is a failure, so it blinks like an
@@ -44,27 +52,27 @@ function StationItem({ station, index, isActive, isSelected, playState, isFavori
     setIconFailed(false)
   }, [station.favicon])
 
-  /* One headline per row: the station name, the programme on air, then the
-     stream's own ICY title, cycling in place. Showing what is playing costs no
-     extra line this way — hence no separate now-playing row. */
-  const headline = ['name']
-  if (currentShow) headline.push('show')
-  if (nowTitle) headline.push('track')
-  /* restart only when a headline appears or disappears, not when a title
-     changes — an ICY update must not cut the cycle short */
-  const headlineKey = `${currentShow ? 'show' : ''}|${nowTitle ? 'track' : ''}`
+  /* Second line: the place and the programme on air alternate in this slot. A
+     station without a guide falls back to the stream's own ICY title, so the
+     now-playing information keeps a place in the row. */
+  const programTitle = currentShow?.title || nowTitle || ''
+  const programIsTrack = !currentShow && Boolean(nowTitle)
+  const metaKinds = [placeLine && 'place', programTitle && 'program'].filter(Boolean)
+  const metaKey = metaKinds.join('|')
 
+  /* Restart only when a headline appears or disappears, not when a title
+     changes — an ICY update must not cut the cycle short */
   useEffect(() => {
     setCycleStep(0)
-    if (headline.length < 2) return undefined
+    if (headlineKinds.length < 2) return undefined
     const id = setInterval(() => setCycleStep(step => step + 1), 3500)
     return () => clearInterval(id)
   }, [headlineKey])
 
-  const headlineKind = headline[cycleStep % headline.length]
+  const headlineKind = headlineKinds.length ? headlineKinds[cycleStep % headlineKinds.length] : 'name'
 
   /* Same cadence as the headline cycle, restarting when a field appears or
-     disappears (a health refresh can change the badge). */
+     disappears (a health refresh or a new programme can change the slot). */
   useEffect(() => {
     setMetaStep(0)
     if (metaKinds.length < 2) return undefined
@@ -182,28 +190,30 @@ function StationItem({ station, index, isActive, isSelected, playState, isFavori
             {icon}
             <div className="station-info">
               <div className="station-name-container">
-                {headlineKind === 'show' ? (
-                  <span className={`station-show-text${currentShow.live ? ' is-live' : ''}`}>
-                    {liveIndicator}
-                    <MarqueeText className="station-show-mq" text={currentShow.title} />
-                  </span>
-                ) : headlineKind === 'track' ? (
-                  <span className="station-show-text is-track">
-                    <span className="station-track-mark" aria-hidden="true">♪</span>
-                    <MarqueeText
-                      className="station-show-mq"
-                      text={nowTitle}
-                      title={`Now playing: ${nowTitle}`}
-                    />
-                  </span>
+                {headlineKind === 'badge' ? (
+                  <span className={`health-badge station-name-badge ${badge.tone}`} title={badge.title}>{badge.label}</span>
                 ) : (
                   <MarqueeText className="station-name-line" text={station.name || '(unlisted)'} />
                 )}
               </div>
               {metaKind && (
                 <div className="station-meta-line">
-                  {metaKind === 'badge' ? (
-                    <span className={`health-badge ${badge.tone}`} title={badge.title}>{badge.label}</span>
+                  {metaKind === 'program' ? (
+                    programIsTrack ? (
+                      <span className="station-show-text is-track">
+                        <span className="station-track-mark" aria-hidden="true">♪</span>
+                        <MarqueeText
+                          className="station-show-mq"
+                          text={nowTitle}
+                          title={`Now playing: ${nowTitle}`}
+                        />
+                      </span>
+                    ) : (
+                      <span className={`station-show-text${currentShow?.live ? ' is-live' : ''}`}>
+                        {liveIndicator}
+                        <MarqueeText className="station-show-mq" text={programTitle} />
+                      </span>
+                    )
                   ) : (
                     <MarqueeText className="station-location-line" text={placeLine} />
                   )}

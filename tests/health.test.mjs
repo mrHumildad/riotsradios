@@ -7,6 +7,7 @@ import {
   isFailingStatus,
   streamTargets,
   OFFLINE_AFTER_FAILURES,
+  UNSTABLE_AFTER_FAILURES,
 } from '../lib/health.js'
 
 const AUDIO = 'https://stream.example/s.mp3'
@@ -102,13 +103,28 @@ test('healthBadge: LIVE, UNSTABLE, OFFLINE and HTTP ONLY', () => {
   assert.equal(healthBadge({ status: 'cors_missing' })?.label, 'LIVE')
   assert.equal(healthBadge({ status: 'http_only' })?.label, 'HTTP ONLY')
 
-  const unstable = healthBadge({ status: 'timeout', consecutive_failures: 1 })
+  /* One failed probe is a blip: no badge until the next check confirms it. */
+  assert.equal(healthBadge({ status: 'timeout', consecutive_failures: 1 }), null)
+
+  const unstable = healthBadge({ status: 'timeout', consecutive_failures: UNSTABLE_AFTER_FAILURES })
   assert.equal(unstable?.label, 'UNSTABLE')
   assert.equal(unstable?.tone, 'warn')
 
   const offline = healthBadge({ status: 'timeout', consecutive_failures: OFFLINE_AFTER_FAILURES })
   assert.equal(offline?.label, 'OFFLINE')
   assert.equal(offline?.tone, 'bad')
+})
+
+test('healthBadge: the app renders no health badge at all', () => {
+  /* Inside the app the row's only badge is CONTAINS ADS; health is web-only. */
+  for (const health of [
+    { status: 'http_only' },
+    { status: 'ok' },
+    { status: 'timeout', consecutive_failures: 3 },
+  ]) {
+    assert.equal(healthBadge(health, { native: true }), null, health.status)
+  }
+  assert.equal(healthBadge({ status: 'http_only' }, { native: false })?.label, 'HTTP ONLY')
 })
 
 test('healthBadge: no data means no badge', () => {
