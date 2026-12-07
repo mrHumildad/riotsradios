@@ -3,6 +3,7 @@ import { useRadioLogic } from './logic.js'
 import { stations, refreshStations } from './stations.js'
 import logoPng from '/logob_transp_ffc107.png'
 import PlayerDashboard from './comp/PlayerDashboard.jsx'
+import ModeButton from './comp/ModeButton.jsx'
 import StationList from './comp/StationList.jsx'
 import StationEditModal from './comp/StationEditModal.jsx'
 import UpdateNotice from './comp/UpdateNotice.jsx'
@@ -305,15 +306,12 @@ const {
           )}
         </h1>
 
-        <button
-          className="header-menu-btn"
-          aria-label="Menu"
-          type="button"
-        >
-          <span className="header-menu-icon" aria-hidden="true" />
-          <span className="header-menu-icon" aria-hidden="true" />
-          <span className="header-menu-icon" aria-hidden="true" />
-        </button>
+        <ModeButton
+          listView={listView}
+          hasGuides={hasGuides}
+          hasStationPanel={Boolean(stationViewTarget)}
+          onCycle={cycleListView}
+        />
       </header>
 
 <div className="main-columns">
@@ -337,15 +335,11 @@ const {
          onChangeVolume={changeVolume}
          onPrevStation={prevStation}
          onNextStation={nextStation}
-         listView={listView}
-         hasGuides={hasGuides}
-         onCycleListView={cycleListView}
          language={activeLanguage}
          hasLanguages={languages.length > 0}
          onCycleLanguage={cycleLanguage}
          languageLabel={languageName(activeLanguage)}
          nextLanguageLabel={languageName(nextLanguage)}
-         hasStationPanel={Boolean(stationViewTarget)}
        />
 
       <StationList

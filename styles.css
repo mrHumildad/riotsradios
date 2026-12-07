@@ -488,51 +488,52 @@ body::after {
 }
 
 
-/* ========== RIGHT: MENU BUTTON ========== */
-.header-menu-btn {
+/* ========== RIGHT: LIST-MODE KEY ========== */
+/* The station-list mode key (comp/ModeButton.jsx) sits where the menu button
+   was: the same dark plate, its glyph tinted by the view it shows — amber for
+   the station rows, green for the guide lanes, blue for the feed and the info. */
+.header-mode-btn {
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
   width: clamp(2.25rem, 5.2dvh, 2.9rem);
   height: clamp(2.25rem, 5.2dvh, 2.9rem);
   border: 1px solid var(--border-warm);
   border-radius: 8px;
   background: var(--panel-dark);
+  color: var(--amber);
   cursor: pointer;
-  transition: background .2s, border-color .2s;
+  transition: background .2s, border-color .2s, color .2s;
   flex: 0 0 auto;
-  padding: 0.45rem;
+  padding: 0.4rem;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+  -webkit-tap-highlight-color: transparent;
 }
 
-.header-menu-btn:hover {
+.header-mode-btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.header-mode-btn.is-guide { color: var(--green-active); }
+.header-mode-btn.is-feed,
+.header-mode-btn.is-info  { color: var(--info-blue); }
+
+.header-mode-btn:hover {
   background: var(--panel-mid);
   border-color: var(--amber-dim);
 }
 
-.header-menu-icon {
-  display: block;
-  width: 100%;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--amber-dim);
-  transition: width .3s ease, background .3s ease;
+.header-mode-btn:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 3px;
 }
 
-.header-menu-btn:hover .header-menu-icon {
-  background: var(--amber);
-}
-
-/* subtly stagger bars on hover */
-.header-menu-btn:hover .header-menu-icon:nth-child(1) { width: 90%; }
-.header-menu-btn:hover .header-menu-icon:nth-child(2) { width: 100%; }
-.header-menu-btn:hover .header-menu-icon:nth-child(3) { width: 70%; }
-
-.header-menu-btn:active {
+.header-mode-btn:active {
   background: var(--panel-light);
   transform: scale(.94);
 }
@@ -960,8 +961,8 @@ body::after {
   min-width: 0;
 }
 
-/* Right cluster: the language key and the list-mode key, held together and
-   split from the transport + volume block by an engraved hairline. */
+/* Right cluster: the language key, split from the transport + volume block by
+   an engraved hairline. */
 .ctrl-right {
   position: relative;
   display: flex;
@@ -1077,35 +1078,6 @@ body::after {
   min-width: clamp(1.85rem, 8.5dvh, 2.9rem);
   min-height: clamp(1.85rem, 8.5dvh, 2.9rem);
   padding: 0 0.35rem;
-}
-
-/* Station-list mode key: same deck-key size as prev/next. Each view owns a
-   colour — amber for the station rows (the base key), green for the guide and
-   blue for the feed — so the key tells you which view is on without a caption
-   and no state ever falls back to a grey button. */
-.push-btn.mode-btn {
-  flex: 0 0 auto;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.push-btn.mode-btn.is-guide {
-  color: #02150c;
-  background: linear-gradient(to bottom, #20ff80 0%, var(--green-active) 50%, #00964c 100%);
-  box-shadow:
-    0 5px 0 #005530,
-    0 8px 10px rgba(0,0,0,.7),
-    inset 0 1px 0 rgba(255,255,255,.35),
-    inset 0 -2px 0 rgba(0,0,0,.25);
-}
-
-.push-btn.mode-btn.is-feed {
-  color: #031018;
-  background: linear-gradient(to bottom, #5fd8ff 0%, #1f9fd0 50%, #0b5f80 100%);
-  box-shadow:
-    0 5px 0 #063b50,
-    0 8px 10px rgba(0,0,0,.7),
-    inset 0 1px 0 rgba(255,255,255,.32),
-    inset 0 -2px 0 rgba(0,0,0,.25);
 }
 
 /* Language key: same deck key, its own red so it never reads as a mode. The
@@ -1522,8 +1494,8 @@ body::after {
 }
 
 /* The key's face is a split-flap: the new glyph falls forward into the new
-   colour (the icon is keyed on the view in comp/PlayerDashboard.jsx). */
-.push-btn.mode-btn svg {
+   colour (the icon is keyed on the view in comp/ModeButton.jsx). */
+.header-mode-btn svg {
   animation: mode-key-flip .46s cubic-bezier(.2,.85,.25,1) both;
 }
 
@@ -1542,7 +1514,7 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .station-list-inner,
   .list-shift,
-  .push-btn.mode-btn svg { animation: none; }
+  .header-mode-btn svg { animation: none; }
   .list-shift { display: none; }
 }
 

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useSpectrum } from './useSpectrum.js'
 import { useMetalSurface } from './useMetalSurface.js'
 import MarqueeText from './MarqueeText'
-import ViewIcon from './ViewIcon'
 
 /* ─────────────────────────────────────────────────
    PlayerDashboard
@@ -12,7 +11,6 @@ function PlayerDashboard({
   codec, bitrate, timeZone, countryCode,
   volume, currentShow, currentTrack, stationHasError, streamError, spectrumRef,
   onTogglePlay, onChangeVolume, onPrevStation, onNextStation,
-  listView, hasGuides, hasStationPanel, onCycleListView,
   language, hasLanguages, onCycleLanguage, languageLabel, nextLanguageLabel,
 }) {
   const isIdle    = currentStationIndex === null
@@ -117,26 +115,6 @@ function PlayerDashboard({
 
   const displayClass = streamError ? 'display-text stream-error' : 'display-text'
 
-  /* The list-mode key: one icon per view, the icon showing what the station
-     list is doing now. Its label names the current view and the next one, so
-     the key never needs a text caption. */
-  const view = listView || 'list'
-  const viewLabel = view === 'epg'
-    ? 'guide lanes'
-    : view === 'news' ? 'station feed' : view === 'station' ? 'station info' : 'station rows'
-  /* The key walks rows → lanes → feed → info. A catalog with no guide skips the
-     lanes, and the info step only exists once there is a station to show, so
-     the label names exactly the view the key will land on next. */
-  const nextViewLabel = view === 'station'
-    ? 'station rows'
-    : hasStationPanel
-      ? (view === 'list'
-          ? (hasGuides ? 'guide lanes' : 'station feed')
-          : view === 'epg' ? 'station feed' : 'station info')
-      : hasGuides
-        ? (view === 'epg' ? 'station feed' : view === 'news' ? 'station rows' : 'guide lanes')
-        : (view === 'news' ? 'station rows' : 'station feed')
-
   return (
     <div className="player-dashboard metal-surface" ref={surfaceRef}>
 
@@ -236,8 +214,9 @@ function PlayerDashboard({
           </div>
         </div>
 
-        {/* The two view keys stand apart from the transport keys and the fader,
-            so the row reads as "transport + volume" then "language + mode". */}
+        {/* The language key stands apart from the transport keys and the fader,
+            so the row reads as "transport + volume" then "language". The mode
+            key lives at the right of the header (comp/ModeButton.jsx). */}
         <div className="ctrl-right">
 
           <button
@@ -255,19 +234,6 @@ function PlayerDashboard({
             >
               {language ? language.toUpperCase() : '*'}
             </span>
-          </button>
-
-          <button
-            type="button"
-            id="list-mode-btn"
-            className={`push-btn skip-btn mode-btn${view === 'epg' ? ' is-guide' : view === 'news' ? ' is-feed' : view === 'station' ? ' is-info' : ''}`}
-            onClick={onCycleListView}
-            aria-label={`Mode: ${viewLabel}. Click for ${nextViewLabel}.`}
-            title={`Showing ${viewLabel} — click for ${nextViewLabel}`}
-          >
-            {/* Keyed on the view: the icon is redrawn on every mode change,
-                which is what replays its entrance. */}
-            <ViewIcon key={view} view={view} />
           </button>
 
         </div>

@@ -1,8 +1,8 @@
 import React from 'react'
 
 /* The four view marks — station rows, guide lanes, the station feed and a
-   station's info — drawn once and shared by the mode key in the player's
-   control row and the station panel's own feed key. One view therefore always
+   station's info — drawn once and shared by the mode key in the header
+   and the station panel's own feed key. One view therefore always
    carries the same glyph wherever its key is drawn. */
 function ViewIcon({ view, className }) {
   return (
