@@ -22,7 +22,7 @@ a station there, then `npm run catalog:sync` here.
 | `id` | Positive integer, unique. Player identity AND the key into `data/health.json` |
 | `name` | Display name (required for an active station) |
 | `stream_broken` | `""` (empty) or `true`. `true` = hidden from the player, kept for the record |
-| `has_ads` | Free-form marker already in the data; it does not change playback |
+| `has_ads` | Free-form marker; `true` renders the app's `CONTAINS ADS` badge. It does not change playback |
 | `country` | Country name as radio-browser reports it — e.g. `Spain` |
 | `countrycode` | Two-letter ISO 3166-1 code — e.g. `ES` |
 | `language` | Optional ISO 639-1 code for the language listeners hear — `es`, `ca`, `eu`… Blank falls back to `countrycode`; Catalan and Basque rows are all `ES`, so they must set it. `lib/stationLanguage.js` reads it, and `lib/catalogLanguage.js` keeps it across `catalog:sync` until the EPG repo publishes the column |
@@ -150,10 +150,15 @@ accumulates and resets to 0 on success, `last_ok_at` only moves on success.
 Badges (`healthBadge`) — the only user-facing health vocabulary:
 
 - **LIVE** (`ok`, `cors_missing`) — responding with audio.
-- **HTTP ONLY** (`http_only`) — the browser blocks it on the HTTPS site.
-- **UNSTABLE** — a failing status with fewer than `OFFLINE_AFTER_FAILURES` (3)
-  consecutive failures.
+- **HTTP ONLY** (`http_only`) — the browser blocks it on the HTTPS site; the
+  web build never renders these rows.
+- **UNSTABLE** — a failing status with `UNSTABLE_AFTER_FAILURES` (2)
+  consecutive failures. A single failure is a blip and shows no badge.
 - **OFFLINE** — 3 or more consecutive failures.
+
+Inside the app and in development **no health badge renders**:
+`healthBadge(health, { native: true })` returns null, and the row's only badge
+is the red `CONTAINS ADS` (`appBadge()` in `lib/stations.js`, from `has_ads`).
 
 No snapshot entry → no badge at all (null). Never invent a badge for an unprobed
 station.
