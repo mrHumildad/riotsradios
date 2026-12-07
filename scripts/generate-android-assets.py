@@ -4,8 +4,8 @@
 One logo, two places: the site already ships it, so the APK derives its icons
 from the same files instead of keeping hand-made copies in sync.
 
-    public/logob_transp_ffc107.png   amber mark on transparency -> launcher icons, splash bitmaps
-    public/splash-logo.png           white mark on black        -> TV banner
+    public/logob_transp_ffc107.png   amber mark on transparency -> launcher icons, splash
+                                     bitmaps and the TV banner (the app header's logo)
 
 Output goes to android/app/src/main/res/:
 
@@ -35,7 +35,6 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 LOGO = ROOT / "public" / "logob_transp_ffc107.png"
-SPLASH_LOGO = ROOT / "public" / "splash-logo.png"
 
 BLACK = (0, 0, 0, 255)
 TRANSPARENT = (0, 0, 0, 0)
@@ -106,7 +105,6 @@ def render() -> dict[Path, bytes]:
     """Every asset, encoded, keyed by its path under res/."""
     logo = load(LOGO)
     logo = logo.crop(logo.getbbox())
-    splash_mark = load(SPLASH_LOGO)
 
     assets: dict[Path, bytes] = {}
 
@@ -134,7 +132,7 @@ def render() -> dict[Path, bytes]:
     # black ground, mark centred with breathing room rather than edge to edge.
     add(
         RES / "drawable-xhdpi" / "tv_banner.png",
-        fitted(splash_mark, TV_BANNER, BANNER_SCALE, BLACK),
+        fitted(logo, TV_BANNER, BANNER_SCALE, BLACK),
     )
 
     return assets
