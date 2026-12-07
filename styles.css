@@ -1109,9 +1109,13 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: clamp(2.2rem, 9dvh, 2.9rem);
-  height: clamp(1.6rem, 6.5dvh, 2.1rem);
-  padding: 0 0.3rem;
+  /* As tall as the play key (the row's biggest key), so the readout is as large
+     as the row allows; the media queries below track the key's own sizes. */
+  --lang-crt-h: clamp(2.4rem, 11.5dvh, 3.6rem);
+  --lang-crt-w: 1.45;
+  height: var(--lang-crt-h);
+  min-width: calc(var(--lang-crt-h) * var(--lang-crt-w));
+  padding: 0 0.25rem;
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.10) 0%, transparent 58%),
     linear-gradient(180deg, #3b3c38 0%, #2a2b27 26%, #1c1d1a 58%, #121311 82%, #0b0c0a 100%);
@@ -1153,10 +1157,10 @@ body::after {
   position: relative;
   z-index: 1;
   font-family: var(--font-stencil);
-  font-size: clamp(0.82rem, 2.6dvh, 1.05rem);
+  font-size: calc(var(--lang-crt-h) * 0.6);
   font-weight: 700;
-  letter-spacing: .12em;
-  margin-right: -.12em; /* the tracking after the last glyph, so it centres */
+  letter-spacing: .08em;
+  margin-right: -.08em; /* the tracking after the last glyph, so it centres */
   line-height: 1;
   color: var(--amber);
   text-shadow:
@@ -2841,7 +2845,7 @@ body::after {
   .transport-btns               { gap: 0.25rem; }
   .push-btn                     { min-width: 2.1rem; min-height: 2.1rem; padding: 0 0.2rem; }
   .push-btn.skip-btn            { min-width: 1.6rem; min-height: 1.6rem; }
-  .lang-crt                     { min-width: 1.95rem; height: 1.6rem; padding: 0 0.2rem; }
+  .lang-crt                     { --lang-crt-h: 2.1rem; --lang-crt-w: 1.35; padding: 0 0.15rem; }
   .lang-ctl                     { gap: 0.25rem; }
   .vol-rail                     { flex: 1 1 auto; padding: 0 0.32rem; min-width: 3.2rem; }
   .ctrl-right                   { gap: 0.25rem; margin-left: 0.3rem; padding-left: 0.42rem; }
@@ -2853,6 +2857,7 @@ body::after {
   .chassis-footer               { font-size: 0.6rem; padding: 0.25rem 0.75rem; }
   .ctrl-row                     { gap: 0.35rem; }
   .push-btn                     { min-width: clamp(1.75rem, 10dvh, 2.4rem); min-height: clamp(1.75rem, 10dvh, 2.4rem); }
+  .lang-crt                     { --lang-crt-h: clamp(1.75rem, 10dvh, 2.4rem); }
   .vol-rail                     { height: clamp(2.1rem, 9dvh, 2.6rem); }
 }
 
