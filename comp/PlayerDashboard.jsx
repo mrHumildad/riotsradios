@@ -201,7 +201,9 @@ function PlayerDashboard({
           </div>
         </div>
 
-        <div className="vol-rail">
+        {/* --vol carries the level to the stylesheet, which lights the scale
+            up to the lever without reading the input's value. */}
+        <div className="vol-rail" style={{ '--vol': volume }}>
           <div className="fader">
             <input
               type="range"

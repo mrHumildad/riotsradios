@@ -3637,3 +3637,156 @@ body::after {
     border: 1px solid var(--border-warm);
   }
 }
+
+/* =========================================================
+   CONTROL ROW — "PHOSPHOR"
+   =========================================================
+   The row is drawn in the same material as the displays above it: keys are
+   panes of the grey phosphor glass, lit from behind by an amber glyph, and the
+   volume is an amber LED bar that fills up to the lever. Colour only — no box
+   in the row changes size or place, so every breakpoint keeps its layout.
+   Glyph contrast on the glass: amber #e8a000 on #1c1d1a is 7.6:1, the stop
+   square's red #ff5a4f on its warmer glass is 5.1:1 or more. */
+.push-btn,
+.push-btn.play-btn,
+.push-btn.lang-btn {
+  color: var(--amber);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.09) 0%, transparent 60%),
+    linear-gradient(180deg, #34352f 0%, #24251f 30%, #1c1d1a 60%, #121311 100%);
+  box-shadow:
+    inset 0 0 0 1px #3a2000,
+    inset 0 2px 6px rgba(0,0,0,.7),
+    inset 0 0 14px rgba(232,160,0,.06),
+    0 0 0 1px #000,
+    0 0 5px var(--amber-dim);
+}
+
+/* Scanlines on every key, as on the station display. */
+.push-btn::after {
+  inset: 1px;
+  border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.3) 2px 3px);
+}
+
+.push-btn svg {
+  filter: drop-shadow(0 0 3px rgba(232,160,0,.75)) drop-shadow(0 0 9px rgba(232,160,0,.25));
+}
+
+.push-btn:hover {
+  color: var(--amber-bright);
+  box-shadow:
+    inset 0 0 0 1px var(--amber-dim),
+    inset 0 2px 6px rgba(0,0,0,.7),
+    inset 0 0 16px rgba(232,160,0,.12),
+    0 0 0 1px #000,
+    0 0 8px rgba(232,160,0,.45);
+}
+
+.push-btn:active,
+.push-btn.play-btn:active,
+.push-btn.play-btn.is-playing:active {
+  transform: none;
+  box-shadow:
+    inset 0 0 0 1px var(--amber),
+    inset 0 2px 8px rgba(0,0,0,.85),
+    inset 0 0 18px rgba(232,160,0,.25),
+    0 0 0 1px #000,
+    0 0 10px rgba(232,160,0,.5);
+}
+
+/* The play key glows brightest of the row; while a stream plays it shows a
+   red stop square, the red of the LIVE lamps. */
+.push-btn.play-btn { color: var(--amber-bright); }
+.push-btn.play-btn.is-playing {
+  color: #ff5a4f;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.08) 0%, transparent 60%),
+    linear-gradient(180deg, #34302e 0%, #251f1d 30%, #1d1918 60%, #131010 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--red-dim),
+    inset 0 2px 6px rgba(0,0,0,.7),
+    inset 0 0 14px rgba(255,46,46,.10),
+    0 0 0 1px #000,
+    0 0 6px rgba(255,46,46,.35);
+}
+.push-btn.play-btn.is-playing svg {
+  filter: drop-shadow(0 0 3px rgba(255,46,46,.8)) drop-shadow(0 0 9px rgba(255,46,46,.3));
+}
+
+/* Volume: a strip of the same glass with an amber LED bar. --vol (0–1) comes
+   from the component; the lit edge follows the lever's centre. */
+.vol-rail {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.07) 0%, transparent 60%),
+    linear-gradient(180deg, #2a2b27 0%, #1c1d1a 50%, #0b0c0a 100%);
+  border-color: #3a2000;
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.9),
+    inset 0 0 24px rgba(232,160,0,.04),
+    0 0 4px var(--amber-dim);
+}
+.vol-rail:focus-within {
+  border-color: var(--amber-dim);
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.9),
+    inset 0 0 24px rgba(232,160,0,.06),
+    0 0 10px rgba(255,193,7,.35);
+}
+
+.fader input[type="range"] {
+  --tw: clamp(1.15rem, 3.4dvh, 1.55rem);
+  --lit: calc(var(--tw) / 2 + var(--vol, .5) * (100% - var(--tw)));
+  border-color: #000;
+  background-color: #0b0c0a;
+  background-image:
+    /* gaps between the LED segments */
+    repeating-linear-gradient(to right, transparent 0 5px, #0b0c0a 5px 7px),
+    /* lit segments up to the lever, unlit phosphor after it */
+    linear-gradient(to right, var(--amber) 0 var(--lit), #3b2700 var(--lit) 100%);
+  background-size: 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 1px 3px rgba(0,0,0,.9),
+    0 0 6px rgba(232,160,0,.22);
+}
+
+/* The lever is a glass cursor: dark pane, amber frame and a bright index. */
+.fader input[type="range"]::-webkit-slider-thumb {
+  border: 1px solid var(--amber);
+  border-radius: 2px;
+  background-color: #161714;
+  background-image:
+    linear-gradient(to right, transparent 0 42%, var(--amber-bright) 42% 58%, transparent 58% 100%),
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.35) 2px 3px),
+    linear-gradient(180deg, #34352f 0%, #1c1d1a 60%, #121311 100%);
+  background-size: 100% 70%, 100% 100%, 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 6px rgba(232,160,0,.55),
+    0 2px 6px rgba(0,0,0,.9);
+}
+.fader input[type="range"]::-moz-range-thumb {
+  border: 1px solid var(--amber);
+  border-radius: 2px;
+  background-color: #161714;
+  background-image:
+    linear-gradient(to right, transparent 0 42%, var(--amber-bright) 42% 58%, transparent 58% 100%),
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.35) 2px 3px),
+    linear-gradient(180deg, #34352f 0%, #1c1d1a 60%, #121311 100%);
+  background-size: 100% 70%, 100% 100%, 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 0 6px rgba(232,160,0,.55),
+    0 2px 6px rgba(0,0,0,.9);
+}
+.fader input[type="range"]:active::-webkit-slider-thumb {
+  box-shadow: 0 0 10px rgba(255,193,7,.75), 0 1px 3px rgba(0,0,0,.9);
+}
+.fader input[type="range"]:active::-moz-range-thumb {
+  box-shadow: 0 0 10px rgba(255,193,7,.75), 0 1px 3px rgba(0,0,0,.9);
+}
+
+/* The hairline before the language group glows like a lit seam. */
+.ctrl-right::before { opacity: .8; box-shadow: 0 0 4px rgba(232,160,0,.25); }
