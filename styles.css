@@ -1938,6 +1938,24 @@ body::after {
   text-shadow: 0 0 6px var(--amber-glow);
 }
 
+/* Footer credit: the chassis lettering, live as a link. */
+.footer-credit {
+  color: inherit;
+  text-decoration: none;
+  transition: color .2s, text-shadow .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.footer-credit:hover {
+  color: var(--amber-bright);
+  text-shadow: 0 0 8px var(--amber-glow);
+}
+
+.footer-credit:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 2px;
+}
+
 
 
 

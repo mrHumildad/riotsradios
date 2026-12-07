@@ -4,7 +4,7 @@ import { stations, refreshStations } from './stations.js'
 import logoPng from '/logob_transp_ffc107.png'
 import PlayerDashboard from './comp/PlayerDashboard.jsx'
 import ModeButton from './comp/ModeButton.jsx'
-import { headerLogoLink } from './lib/appLinks.js'
+import { headerLogoLink, AUTHOR_PAGE_URL } from './lib/appLinks.js'
 import StationList from './comp/StationList.jsx'
 import StationEditModal from './comp/StationEditModal.jsx'
 import UpdateNotice from './comp/UpdateNotice.jsx'
@@ -371,9 +371,19 @@ const {
 
       <UpdateNotice />
 
-      <div className="chassis-footer metal-surface" aria-hidden="true" ref={footerRef}>
-        <span className="footer-sig footer-logo footer-version">v{version}</span>
-        <span>mrhumildad</span>
+      <div className="chassis-footer metal-surface" ref={footerRef}>
+        <span className="footer-sig footer-logo footer-version" aria-hidden="true">v{version}</span>
+        {/* A plain external link: a new tab on the web; in the Android app
+            Capacitor hands it to the system browser (see lib/appLinks.js). */}
+        <a
+          className="footer-credit"
+          href={AUTHOR_PAGE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="humble_warez on GitHub Pages"
+        >
+          humble_warez
+        </a>
       </div>
 
       {/* Development-only catalog editor; dropped from production builds. */}
